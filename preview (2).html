@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Career Choice</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:16px;
+    background:
+        radial-gradient(circle at top, rgba(56,189,248,.18), transparent 28%),
+        linear-gradient(180deg, #09121d 0%, #101827 100%);
+    font-family:Arial, sans-serif;
+}
+
+.video{
+    position:relative;
+    width:360px;
+    height:640px;
+    overflow:hidden;
+    border-radius:20px;
+    background:
+        linear-gradient(180deg, rgba(255,252,246,.9), rgba(255,252,246,.96)),
+        url("ChatGPT Image 26 апр. 2026 г., 11_53_53.png") center / cover no-repeat;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 20px 60px rgba(0,0,0,.42);
+}
+
+.top{
+    position:relative;
+    flex:0 0 auto;
+    overflow:hidden;
+    background:transparent;
+}
+
+.scene-stack{
+    display:none;
+}
+
+.scene-image{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    opacity:0;
+    transform:scale(1.03);
+    transition:opacity .45s ease, transform .8s ease;
+}
+
+.scene-image.is-visible{
+    transform:scale(1);
+}
+
+.scene-shade{
+    display:none;
+}
+
+.overlay{
+    position:relative;
+    z-index:2;
+    padding:18px 18px 8px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    color:#101827;
+}
+
+.kicker{
+    align-self:flex-start;
+    padding:6px 10px;
+    border-radius:999px;
+    background:#0f172a;
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    backdrop-filter:blur(6px);
+}
+
+.hero{
+    margin-top:8px;
+    font-size:27px;
+    font-weight:900;
+    line-height:1.02;
+    max-width:320px;
+}
+
+.subhero{
+    margin-top:10px;
+    max-width:260px;
+    font-size:13px;
+    line-height:1.4;
+    color:#334155;
+}
+
+.scene-footer{
+    display:none;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:12px;
+}
+
+.scene-label{
+    display:inline-flex;
+    align-items:center;
+    min-height:34px;
+    padding:8px 12px;
+    border-radius:14px;
+    background:rgba(255,255,255,.92);
+    color:#0f172a;
+    font-size:12px;
+    font-weight:800;
+}
+
+.scene-dots{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.scene-dot{
+    width:8px;
+    height:8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.35);
+    transition:transform .25s ease, background-color .25s ease;
+}
+
+.scene-dot.active{
+    transform:scale(1.35);
+    background:#fff;
+}
+
+.title{
+    padding:4px 18px 6px;
+    text-align:center;
+    font-size:18px;
+    font-weight:900;
+    line-height:1.1;
+    color:#101827;
+}
+
+.player{
+    padding:0 16px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.player audio{
+    width:100%;
+    height:36px;
+}
+
+.status{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    font-size:12px;
+    color:#64748b;
+}
+
+.status strong{
+    color:#2563eb;
+}
+
+.textbox{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding:0 18px 10px;
+    scroll-behavior:smooth;
+}
+
+.textbox::-webkit-scrollbar{
+    width:6px;
+}
+
+.textbox::-webkit-scrollbar-thumb{
+    background:rgba(37,99,235,.26);
+    border-radius:999px;
+}
+
+.line{
+    position:relative;
+    margin-bottom:12px;
+    padding:10px 12px;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:700;
+    line-height:1.45;
+    color:#1f2937;
+    opacity:.34;
+    cursor:pointer;
+    border:1px solid transparent;
+    background:rgba(255,255,255,.9);
+    transition:opacity .25s ease, background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease;
+}
+
+.line-text{
+    position:relative;
+    display:inline-block;
+}
+
+.word{
+    --word-progress:0%;
+    --word-base:#1f2937;
+    color:transparent;
+    background:linear-gradient(
+        90deg,
+        #2563eb 0%,
+        #2563eb var(--word-progress),
+        var(--word-base) var(--word-progress),
+        var(--word-base) 100%
+    );
+    -webkit-background-clip:text;
+    background-clip:text;
+}
+
+.line.active{
+    opacity:1;
+    --word-base:#111827;
+    background:#f8fbff;
+    border-color:#93c5fd;
+    transform:translateX(2px);
+}
+
+.line.done{
+    opacity:1;
+    --word-base:#2563eb;
+    background:#eff6ff;
+    border-color:#bfdbfe;
+}
+
+.footer{
+    padding:10px 16px 12px;
+    border-top:1px solid rgba(20,32,51,.08);
+    text-align:center;
+    font-size:12px;
+    color:#64748b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="video">
+    <div class="top">
+        <div class="scene-stack" id="sceneStack"></div>
+        <div class="scene-shade"></div>
+
+        <div class="overlay">
+            <div>
+                <div class="kicker">Speaking Topic</div>
+                <div class="hero">Career Choice</div>
+                <div class="subhero">Skills, purpose, and growth shape a future.</div>
+            </div>
+
+            <div class="scene-footer">
+                <div class="scene-label" id="sceneLabel">Explore Skills</div>
+                <div class="scene-dots" id="sceneDots"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="title">Choosing a Career</div>
+
+    <div class="player">
+        <audio id="audio" controls preload="metadata"></audio>
+        <div class="status">
+            <span><strong>Blue Letters</strong> synced to recording</span>
+            <span><span id="now">0:00</span> / <span id="total">0:00</span></span>
+        </div>
+    </div>
+
+    <div class="textbox" id="box"></div>
+
+    <div class="footer">Click any line to jump to that moment in the story.</div>
+</div>
+
+<script>
+const AUDIO_FILE = "career_choice_storytelling.mp4";
+const FALLBACK_DURATION = 45.50;
+const REFERENCE_DURATION = 45.50;
+const PLAYBACK_DURATION = 45.50;
+const SCENE_FADE = 0.55;
+
+const STORY_SCENES = [
+    { label: "Explore Skills", src: "ChatGPT Image 26 апр. 2026 г., 11_53_53.png" },
+    { label: "Build Habits", src: "ChatGPT Image 26 апр. 2026 г., 11_53_53.png" },
+    { label: "Grow With Purpose", src: "ChatGPT Image 26 апр. 2026 г., 11_53_53.png" }
+];
+
+const SCRIPT_UNITS = [
+    [
+        { text: "Choosing a career is one of the biggest decisions in a young person's life.", start: 0.15, end: 4.89 },
+        { text: "Some students already know what they want to become, while others take time to explore different skills, interests, and job opportunities before making a final choice.", start: 5.14, end: 14.62 }
+    ],
+    [
+        { text: "A good career path usually grows step by step.", start: 14.87, end: 17.81 },
+        { text: "First, people study, gain experience, and learn how to work in a team.", start: 18.06, end: 23.26 },
+        { text: "Then they prepare for interviews, meet deadlines, solve problems, and develop professional habits that help them succeed in the workplace.", start: 23.51, end: 31.19 }
+    ],
+    [
+        { text: "Many experts say that career success is not only about money.", start: 31.44, end: 34.99 },
+        { text: "It is also about purpose, growth, and the feeling that your work has value.", start: 35.24, end: 40.74 },
+        { text: "When people enjoy their job and keep learning, they often build a stronger and more satisfying future.", start: 40.99, end: 45.50 }
+    ]
+];
+
+const SCRIPT_LINES = SCRIPT_UNITS.map((units) => units.map((unit) => unit.text).join(" "));
+
+const audio = document.getElementById("audio");
+const box = document.getElementById("box");
+const nowEl = document.getElementById("now");
+const totalEl = document.getElementById("total");
+const sceneStack = document.getElementById("sceneStack");
+const sceneLabel = document.getElementById("sceneLabel");
+const sceneDots = document.getElementById("sceneDots");
+
+audio.src = AUDIO_FILE;
+
+const sceneImages = STORY_SCENES.map((scene, index) => {
+    const img = document.createElement("img");
+    img.className = "scene-image";
+    img.alt = scene.label;
+    img.src = scene.src;
+
+    if (index === 0) {
+        img.classList.add("is-visible");
+        img.style.opacity = "1";
+    }
+
+    sceneStack.appendChild(img);
+
+    const dot = document.createElement("div");
+    dot.className = "scene-dot";
+    if (index === 0) {
+        dot.classList.add("active");
+    }
+    sceneDots.appendChild(dot);
+
+    return img;
+});
+
+const dotItems = Array.from(document.querySelectorAll(".scene-dot"));
+
+function buildShortSegments(text) {
+    const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+
+    if (!words.length) {
+        return [];
+    }
+
+    if (words.length <= 6) {
+        return [words.join(" ")];
+    }
+
+    const minChunks = Math.ceil(words.length / 6);
+    const maxChunks = Math.floor(words.length / 5);
+
+    if (minChunks > maxChunks) {
+        const fallback = [];
+
+        for (let index = 0; index < words.length; index += 6) {
+            fallback.push(words.slice(index, index + 6).join(" "));
+        }
+
+        return fallback;
+    }
+
+    const idealChunks = Math.round(words.length / 5.5);
+    const chunkCount = Math.max(minChunks, Math.min(maxChunks, idealChunks));
+    const sixWordChunks = words.length - (chunkCount * 5);
+    const sizes = Array.from({ length: chunkCount }, (_, index) => index < sixWordChunks ? 6 : 5);
+
+    sizes.sort((left, right) => left - right);
+
+    const shortSegments = [];
+    let cursor = 0;
+
+    sizes.forEach((size) => {
+        shortSegments.push(words.slice(cursor, cursor + size).join(" "));
+        cursor += size;
+    });
+
+    return shortSegments.filter(Boolean);
+}
+
+const segmentSeeds = [];
+
+SCRIPT_LINES.forEach((paragraph, sceneIndex) => {
+    buildShortSegments(paragraph).forEach((text) => {
+        segmentSeeds.push({ text, sceneIndex });
+    });
+});
+
+segmentSeeds.forEach((segment, index) => {
+    const div = document.createElement("div");
+    div.className = "line";
+    div.dataset.index = String(index);
+
+    const span = document.createElement("span");
+    span.className = "line-text";
+
+    segment.text.split(/\s+/).forEach((word, wordIndex, words) => {
+        const wordSpan = document.createElement("span");
+        wordSpan.className = "word";
+        wordSpan.textContent = word;
+        span.appendChild(wordSpan);
+
+        if (wordIndex < words.length - 1) {
+            span.appendChild(document.createTextNode(" "));
+        }
+    });
+
+    div.appendChild(span);
+
+    box.appendChild(div);
+});
+
+const items = Array.from(document.querySelectorAll(".line"));
+let segments = segmentSeeds.map((segment) => ({ ...segment, start: 0, end: 0 }));
+let scenes = STORY_SCENES.map((scene, index) => ({ ...scene, index, start: 0, end: 0 }));
+let activeIndex = -1;
+let frameId = 0;
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        return "0:00";
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainder = Math.floor(seconds % 60);
+    return `${minutes}:${String(remainder).padStart(2, "0")}`;
+}
+
+function getEffectiveDuration(duration) {
+    const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : FALLBACK_DURATION;
+    return Math.min(safeDuration, PLAYBACK_DURATION);
+}
+
+function getSpeechWeight(text) {
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const softPauses = (text.match(/[,;]/g) || []).length * 1.25;
+    const hardPauses = (text.match(/[.!?:]/g) || []).length * 1.8;
+    return words + softPauses + hardPauses;
+}
+
+function getWordWeight(word) {
+    let weight = 1;
+
+    if (/[,;]/.test(word)) {
+        weight += 0.55;
+    }
+
+    if (/[.!?:]/.test(word)) {
+        weight += 0.85;
+    }
+
+    return weight;
+}
+
+function buildTimedWords(units, timingScale) {
+    const timedWords = [];
+
+    units.forEach((unit) => {
+        const words = unit.text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+
+        if (!words.length) {
+            return;
+        }
+
+        const unitStart = unit.start * timingScale;
+        const unitEnd = unit.end * timingScale;
+        const unitDuration = Math.max(unitEnd - unitStart, 0.1);
+        const wordWeights = words.map(getWordWeight);
+        const totalWeight = wordWeights.reduce((sum, weight) => sum + weight, 0) || 1;
+        let cursor = unitStart;
+
+        words.forEach((word, index) => {
+            const wordDuration = unitDuration * (wordWeights[index] / totalWeight);
+            timedWords.push({
+                word,
+                start: cursor,
+                end: cursor + wordDuration
+            });
+            cursor += wordDuration;
+        });
+    });
+
+    return timedWords;
+}
+
+function buildTimeline(duration) {
+    const safeDuration = getEffectiveDuration(duration);
+    const timingScale = safeDuration / REFERENCE_DURATION;
+
+    const builtSegments = [];
+    const builtScenes = [];
+
+    SCRIPT_UNITS.forEach((units, sceneIndex) => {
+        const sceneStart = units[0].start * timingScale;
+        const sceneEnd = units[units.length - 1].end * timingScale;
+        const paragraph = SCRIPT_LINES[sceneIndex];
+        const chunkTexts = buildShortSegments(paragraph);
+        const timedWords = buildTimedWords(units, timingScale);
+        let wordCursor = 0;
+
+        chunkTexts.forEach((text) => {
+            const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+            const firstWord = timedWords[wordCursor];
+            const lastWord = timedWords[Math.min(wordCursor + wordCount - 1, timedWords.length - 1)];
+
+            if (firstWord && lastWord) {
+                builtSegments.push({
+                    text,
+                    sceneIndex,
+                    start: firstWord.start,
+                    end: lastWord.end,
+                    words: timedWords.slice(wordCursor, wordCursor + wordCount)
+                });
+            }
+
+            wordCursor += wordCount;
+        });
+
+        builtScenes.push({
+            ...STORY_SCENES[sceneIndex],
+            index: sceneIndex,
+            start: sceneStart,
+            end: sceneEnd
+        });
+    });
+
+    if (builtSegments.length > 0) {
+        builtSegments[builtSegments.length - 1].end = Math.min(safeDuration, builtSegments[builtSegments.length - 1].end);
+    }
+
+    if (builtScenes.length > 0) {
+        builtScenes[builtScenes.length - 1].end = Math.min(safeDuration, builtScenes[builtScenes.length - 1].end);
+    }
+
+    segments = builtSegments;
+    scenes = builtScenes;
+    totalEl.textContent = formatTime(safeDuration);
+}
+
+function getCueIndex(time) {
+    if (!segments.length) {
+        return -1;
+    }
+
+    for (let index = 0; index < segments.length; index += 1) {
+        if (time >= segments[index].start && time < segments[index].end) {
+            return index;
+        }
+    }
+
+    return -1;
+}
+
+function setLineWordProgress(item, cue, time) {
+    const wordItems = Array.from(item.querySelectorAll(".word"));
+
+    wordItems.forEach((wordItem, index) => {
+        const word = cue.words && cue.words[index];
+        let progress = 0;
+
+        if (word) {
+            if (time >= word.end) {
+                progress = 1;
+            } else if (time > word.start) {
+                progress = (time - word.start) / Math.max(word.end - word.start, 0.001);
+            }
+        }
+
+        wordItem.style.setProperty("--word-progress", `${Math.max(0, Math.min(progress, 1)) * 100}%`);
+    });
+}
+
+function setAllWordProgress(item, progress) {
+    item.querySelectorAll(".word").forEach((wordItem) => {
+        wordItem.style.setProperty("--word-progress", `${Math.max(0, Math.min(progress, 1)) * 100}%`);
+    });
+}
+
+function getSceneVisualState(time) {
+    if (!scenes.length || time < scenes[0].start) {
+        return { currentIndex: 0, nextIndex: null, fade: 0, labelIndex: 0 };
+    }
+
+    for (let index = 0; index < scenes.length; index += 1) {
+        const scene = scenes[index];
+
+        if (time < scene.start) {
+            const previousIndex = Math.max(index - 1, 0);
+            return { currentIndex: previousIndex, nextIndex: null, fade: 0, labelIndex: previousIndex };
+        }
+
+        if (time >= scene.start && time < scene.end) {
+            const fadeStart = Math.max(scene.end - SCENE_FADE, scene.start);
+
+            if (index < scenes.length - 1 && time >= fadeStart) {
+                const fade = (time - fadeStart) / Math.max(scene.end - fadeStart, 0.001);
+                const labelIndex = fade > 0.5 ? index + 1 : index;
+                return { currentIndex: index, nextIndex: index + 1, fade, labelIndex };
+            }
+
+            return { currentIndex: index, nextIndex: null, fade: 0, labelIndex: index };
+        }
+    }
+
+    const lastIndex = scenes.length - 1;
+    return { currentIndex: lastIndex, nextIndex: null, fade: 0, labelIndex: lastIndex };
+}
+
+function refreshScenes(time) {
+    const { currentIndex, nextIndex, fade, labelIndex } = getSceneVisualState(time);
+
+    sceneImages.forEach((img, index) => {
+        let opacity = 0;
+
+        if (index === currentIndex) {
+            opacity = nextIndex === null ? 1 : 1 - fade;
+        }
+
+        if (index === nextIndex) {
+            opacity = fade;
+        }
+
+        img.style.opacity = String(opacity);
+        img.classList.toggle("is-visible", opacity > 0.02);
+    });
+
+    sceneLabel.textContent = STORY_SCENES[labelIndex].label;
+
+    dotItems.forEach((dot, index) => {
+        dot.classList.toggle("active", index === labelIndex);
+    });
+}
+
+function refreshLines(time) {
+    nowEl.textContent = formatTime(time);
+
+    if (!segments.length) {
+        refreshScenes(time);
+        return;
+    }
+
+    const nextIndex = getCueIndex(time);
+
+    items.forEach((item, index) => {
+        item.classList.remove("active", "done");
+
+        if (segments[index] && time >= segments[index].end) {
+            item.classList.add("done");
+            setAllWordProgress(item, 1);
+        } else {
+            setAllWordProgress(item, 0);
+        }
+    });
+
+    if (nextIndex >= 0) {
+        const cue = segments[nextIndex];
+
+        items[nextIndex].classList.add("active");
+        setLineWordProgress(items[nextIndex], cue, time);
+
+        if (activeIndex !== nextIndex) {
+            items[nextIndex].scrollIntoView({
+                behavior: audio.paused ? "auto" : "smooth",
+                block: "center"
+            });
+        }
+    } else {
+        items.forEach((item, index) => {
+            if (segments[index] && time >= segments[index].end) {
+                setAllWordProgress(item, 1);
+            }
+        });
+    }
+
+    if (audio.ended) {
+        items.forEach((item) => {
+            item.classList.remove("active");
+            item.classList.add("done");
+            setAllWordProgress(item, 1);
+        });
+    }
+
+    activeIndex = nextIndex;
+    refreshScenes(time);
+}
+
+function stopFrameLoop() {
+    if (frameId) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+    }
+}
+
+function runFrameLoop() {
+    const playTime = Math.min(audio.currentTime || 0, PLAYBACK_DURATION);
+    refreshLines(playTime);
+
+    if (!audio.paused && !audio.ended && playTime < PLAYBACK_DURATION) {
+        frameId = requestAnimationFrame(runFrameLoop);
+    } else {
+        if (playTime >= PLAYBACK_DURATION && !audio.paused) {
+            audio.pause();
+        }
+        frameId = 0;
+    }
+}
+
+items.forEach((item, index) => {
+    item.addEventListener("click", async () => {
+        const cue = segments[index];
+
+        if (!cue) {
+            return;
+        }
+
+        audio.currentTime = cue.start;
+        refreshLines(cue.start);
+
+        if (audio.paused) {
+            try {
+                await audio.play();
+            } catch (error) {
+                console.error("Audio playback was blocked:", error);
+            }
+        }
+    });
+});
+
+audio.addEventListener("loadedmetadata", () => {
+    buildTimeline(audio.duration);
+    refreshLines(Math.min(audio.currentTime || 0, PLAYBACK_DURATION));
+});
+
+audio.addEventListener("durationchange", () => {
+    buildTimeline(audio.duration);
+    refreshLines(Math.min(audio.currentTime || 0, PLAYBACK_DURATION));
+});
+
+audio.addEventListener("play", () => {
+    stopFrameLoop();
+    frameId = requestAnimationFrame(runFrameLoop);
+});
+
+audio.addEventListener("pause", () => {
+    stopFrameLoop();
+    refreshLines(Math.min(audio.currentTime || 0, PLAYBACK_DURATION));
+});
+
+audio.addEventListener("seeked", () => {
+    refreshLines(Math.min(audio.currentTime || 0, PLAYBACK_DURATION));
+});
+
+audio.addEventListener("timeupdate", () => {
+    if (audio.currentTime >= PLAYBACK_DURATION) {
+        audio.pause();
+        refreshLines(PLAYBACK_DURATION);
+        return;
+    }
+
+    refreshLines(audio.currentTime || 0);
+});
+
+audio.addEventListener("ended", () => {
+    stopFrameLoop();
+    refreshLines(PLAYBACK_DURATION);
+});
+
+audio.addEventListener("error", () => {
+    buildTimeline(FALLBACK_DURATION);
+    refreshLines(0);
+});
+
+buildTimeline(FALLBACK_DURATION);
+refreshLines(0);
+</script>
+
+</body>
+</html>
